@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from google import genai
 
-# cargamos variables del .env antes de armar el cliente
+# cargamos variables del .env 
 load_dotenv()
 
 # tomamos la api key desde entorno
@@ -11,7 +11,7 @@ client = genai.Client(
     api_key=os.getenv("GOOGLE_API_KEY")
 )
 
-# dejamos fijo el modelo de embeddings 
+# dejamos fijo el modelo de embedding
 EMBED_MODEL = "gemini-embedding-001"
 
 #recibe la ´regunta

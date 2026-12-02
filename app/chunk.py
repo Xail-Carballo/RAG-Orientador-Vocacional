@@ -4,8 +4,7 @@
 def chunk_text(
         text: str,
 
-        # Cantidad de palabras por chunk.
-        # ADA sugiere 200-400
+        # Cantidad de palabras por chunk
         chunk_size: int = 300,
 
         # Palabras que se repiten entre chunks
@@ -23,16 +22,11 @@ def chunk_text(
     start = 0
 
     while start < len(words):
-
         # fin del chunk actual
         end = start + chunk_size
-
         # unir palabras 
         chunk = " ".join(words[start:end])
-
         # se gaurda el chunk
         chunks.append(chunk)
-
         start += chunk_size - overlap
-
     return chunks

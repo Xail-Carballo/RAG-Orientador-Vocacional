@@ -1,18 +1,14 @@
+
 import chromadb
-
-
-# aqui se guardara el indice de forma permanente
-# asi no perdemos todo cada vez que reiniciamos la api
 client = chromadb.PersistentClient(
     path="chroma"
 )
 
-
 # guarda todos los fragmentos de informacion de las carreras
 collection = client.get_or_create_collection(
-    name="documents"
+    name="documents_v2",
+    metadata={"hnsw:space": "cosine"}
 )
-
 
 def add_chunks(chunks, embeddings, source):
 
@@ -33,7 +29,8 @@ def add_chunks(chunks, embeddings, source):
             }
         )
 
-    collection.add(
+    # guarda o actualiza los fragmentos si ya existen
+    collection.upsert(
         ids=ids,
         documents=chunks,
         embeddings=embeddings,
@@ -41,12 +38,22 @@ def add_chunks(chunks, embeddings, source):
     )
 
 
-def search(query_embedding, top_k=3):
+def search(query_embedding, top_k=10):
 
     # busca los fragmentos que mas se parecen a la pregunta hecha por el estudiante
+    total = collection.count()
+
+    if total == 0:
+        return None
+
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=top_k
+        n_results=min(top_k, total),
+        include=[
+            "documents",
+            "metadatas",
+            "distances"
+        ]
     )
 
     return results
